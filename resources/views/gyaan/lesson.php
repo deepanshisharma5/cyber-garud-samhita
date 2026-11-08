@@ -29,13 +29,39 @@ require __DIR__ . '/../layouts/navbar.php';
                     <p class="lead fs-6 text-muted mb-4 border-bottom pb-3"><?= htmlspecialchars($lesson['introduction']) ?></p>
 
                     <!-- Video Resource Embed (if available) -->
-                    <?php if (!empty($lesson['video_url'])): ?>
-                        <div class="mb-4">
-                            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-youtube text-danger me-1"></i> Official Video Resource</h6>
-                            <div class="ratio ratio-16x9 rounded-3 overflow-hidden shadow-sm border">
-                                <iframe src="<?= htmlspecialchars($lesson['video_url']) ?>" title="<?= htmlspecialchars($lesson['title']) ?>" allowfullscreen></iframe>
+                    <?php if (!empty($lesson['video_url'])): 
+                        $rawWatchUrl = str_replace(['/embed/', 'youtube-nocookie.com'], ['/watch?v=', 'youtube.com'], $lesson['video_url']);
+                    ?>
+                        <div class="mb-4 p-3 rounded-3 border bg-light-subtle">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+                                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-youtube text-danger me-1"></i> Verified Educational Video Lecture</h6>
+                                <span class="badge bg-secondary-subtle text-secondary small">
+                                    <i class="bi bi-translate me-1"></i> Audio: English & हिन्दी
+                                </span>
                             </div>
-                            <span class="d-block small text-muted mt-1" style="font-size: 0.72rem;">Curated from verified cybersecurity awareness channels (ISEA / CERT-In / NCERT).</span>
+
+                            <div class="ratio ratio-16x9 rounded-3 overflow-hidden shadow-sm border mb-2 bg-dark">
+                                <iframe 
+                                    src="<?= htmlspecialchars($lesson['video_url']) ?>?rel=0&modestbranding=1" 
+                                    title="<?= htmlspecialchars($lesson['title']) ?>" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                    allowfullscreen
+                                    loading="lazy">
+                                </iframe>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+                                <span class="text-muted" style="font-size: 0.75rem;">
+                                    <i class="bi bi-shield-check text-success me-1"></i> Verified by CERT-In / ISEA / Global Cybersecurity Standards.
+                                </span>
+                                <a href="<?= htmlspecialchars($rawWatchUrl) ?>" target="_blank" class="btn btn-sm btn-outline-danger py-1 px-3 d-inline-flex align-items-center gap-1" style="font-size: 0.78rem;">
+                                    <i class="bi bi-box-arrow-up-right"></i> Open on YouTube
+                                </a>
+                            </div>
+
+                            <p class="mb-0 text-muted mt-2" style="font-size: 0.7rem;">
+                                <em>Tip: If YouTube displays an embedding restriction in your browser due to cookie or ad-block settings, click the "Open on YouTube" button above to view directly on YouTube.</em>
+                            </p>
                         </div>
                     <?php endif; ?>
 

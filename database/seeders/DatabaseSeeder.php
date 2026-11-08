@@ -119,7 +119,7 @@ Every security control, policy and encryption mechanism is built around three co
 2. **Integrity (अखंडता)**: Guaranteeing that data is accurate, complete, and protected against unauthorized modification or deletion. Cryptographic hashes (such as SHA-256) verify that an email, transaction record, or forensic file has not been altered.
 3. **Availability (उपलब्धता)**: Ensuring that information systems and services are readily operational and accessible to authorized users when needed, safeguarding against Distributed Denial of Service (DDoS) and ransomware.',
                 12,
-                'https://www.youtube.com/embed/inWWhr5tnEA',
+                'https://www.youtube-nocookie.com/embed/okmuA99CXrc',
                 'DO: Use unique passwords and enable 2-Factor Authentication.|DON\'T: Write passwords on paper or share OTPs over telephone calls.|DO: Check the lock icon and domain name before entering credentials.|DON\'T: Disable automatic security updates on your devices.',
                 '1. Verify device operating system updates are current.|2. Check if browser security shields are enabled.|3. Inspect connected accounts for unrecognized logins.',
                 1
@@ -142,7 +142,7 @@ Two-Factor Authentication requires two distinct evidence types before granting a
 
 Authenticator apps based on Time-Based One-Time Password (TOTP) are vastly superior to SMS OTPs because they are immune to SIM-swap fraud.',
                 15,
-                'https://www.youtube.com/embed/z4K_qL0mQoQ',
+                'https://www.youtube-nocookie.com/embed/0mvCeNsTa1g',
                 'DO: Use an Authenticator App (TOTP) instead of SMS OTP where available.|DO: Create passphrases with at least 15+ characters.|DON\'T: Reuse the same password across multiple platforms.|DON\'T: Share verification prompts or OTPs with anyone, even bank staff.',
                 '1. Audit primary email account for active 2FA.|2. Store emergency recovery codes in a secure offline vault.|3. Remove unused remembered devices.',
                 2
@@ -162,7 +162,7 @@ Phishing is a social engineering attack where malicious actors impersonate trust
 4. **Generic Salutations**: "Dear Customer" instead of your actual registered name.
 5. **Suspicious Attachments**: Files ending in `.html`, `.exe`, `.scr`, `.zip`, or macros in `.docm`.',
                 18,
-                'https://www.youtube.com/embed/XBkzBrXllBo',
+                'https://www.youtube-nocookie.com/embed/XBkzBrXlle0',
                 'DO: Inspect the sender address domain carefully before opening attachments.|DO: Navigate to official portals manually by typing the URL into your browser.|DON\'T: Click links in unsolicited SMS or WhatsApp messages claiming urgent action.|DON\'T: Download APK files sent over WhatsApp or Telegram for banking or electricity bill updates.',
                 '1. Check domain extensions (.gov.in, .nic.in, or verified corporate domains).|2. Validate SPF, DKIM, and DMARC status using DRISHTI.|3. Report phishing links to National Cybercrime Reporting Portal 1930.',
                 1
@@ -181,7 +181,7 @@ If someone asks you to scan a QR code or enter your 4-digit/6-digit UPI PIN to r
 3. **Fake UPI Handles & Collect Requests**: Scammers initiate a UPI "Collect Request" disguised as a refund payment.
 4. **Instant Action (Golden Hour Protocol)**: If money is fraudulently debited, immediately dial **1930** (Indian Citizen Financial Cyber Fraud Helpline) within the golden hour to freeze funds in transit.',
                 20,
-                'https://www.youtube.com/embed/Q0P_8fU4wFw',
+                'https://www.youtube-nocookie.com/embed/oZOyqXAwZdo',
                 'DO: Remember: UPI PIN is ONLY entered to deduct money from your account.|DO: Dial 1930 immediately if fraudulent debit occurs.|DON\'T: Install AnyDesk, TeamViewer or unknown APKs on stranger instructions.|DON\'T: Search for customer care numbers on Google Search ads or maps without verifying official apps.',
                 '1. Verify official bank customer care number from the back of your debit card.|2. Set daily transaction limits on your UPI app.|3. Keep SMS alerts activated for all account debits.',
                 2
@@ -205,7 +205,7 @@ Upon acquiring digital evidence (an email file, memory dump, hard disk image, or
 ### Chain of Custody (हिरासत की श्रृंखला)
 A chronological log documenting every individual who accessed, transferred, analyzed, or stored the evidence. Under Section 61–63 of the Bharatiya Sakshya Adhiniyam, 2023, establishing complete chain of custody and demonstrating hash integrity is fundamental to proving electronic evidence has not been tampered with.',
                 25,
-                'https://www.youtube.com/embed/6iKz7h5XJmI',
+                'https://www.youtube-nocookie.com/embed/uBMPHXbgOgA',
                 'DO: Calculate and record SHA-256 hash immediately upon evidence intake.|DO: Maintain an append-only chain of custody record for every single inspection.|DON\'T: Open original .eml or disk files in standard user editors that alter metadata timestamps.|DON\'T: Make public URLs to raw forensic evidence files.',
                 '1. Verify cryptographic hash match using ANVESHAN hash verifier.|2. Log handler identity, timestamp, timezone, and reason.|3. Generate signed forensic summary report.',
                 1
@@ -229,7 +229,7 @@ Online harassment, non-consensual image sharing, cyberstalking, fake matrimonial
    * Call National Cyber Helpline **1930** or National Emergency **112** / UP Women Powerline **1090**.
    * Utilize legal provisions under Section 67 & 67A of the IT Act and Bharatiya Nyaya Sanhita (BNS) for online harassment and voyeurism.',
                 20,
-                'https://www.youtube.com/embed/vK4jJq3E4Zc',
+                'https://www.youtube-nocookie.com/embed/WD70rDoJRlM',
                 'DO: Take comprehensive screenshots showing timestamps, handles, and URLs.|DO: Report immediately to cybercrime.gov.in and Women Powerline 1090.|DON\'T: Pay ransom or financial demands to online extortionists.|DON\'T: Suffer in silence; connect with trusted family, counselors, and cyber cells.',
                 '1. Review social media privacy settings and restrict profile visibility to friends.|2. Turn off location sharing on cameras and messaging apps.|3. Save 1930 and 112 on speed dial.',
                 1
@@ -246,7 +246,7 @@ Children and young students spend significant hours on online multiplayer games,
 2. **Online Grooming & Identity Manipulation**: Strangers befriending minors in game chats, building emotional intimacy, and gradually coercing them into sharing private photos or family financial details.
 3. **Cyberbullying & Digital Exclusion**: Harassment on group chats, anonymous confession pages, or meme pages causing mental trauma.',
                 18,
-                'https://www.youtube.com/embed/sQ4q5jG3w8g',
+                'https://www.youtube-nocookie.com/embed/asTti6y39xI',
                 'DO: Talk to your parents or teachers immediately if anyone online makes you feel uncomfortable.|DO: Keep your webcam covered when not in use.|DON\'T: Share your home address, school name, phone number, or family photos with online friends.|DON\'T: Download third-party cheat engines, modded APKs, or cracked software.',
                 '1. Enable parental supervision and screen time controls.|2. Configure game chat to friends-only mode.|3. Bookmark Child Helpline 1098.',
                 2
@@ -263,7 +263,7 @@ Criminals call via WhatsApp video wearing fake police or CBI uniforms, claiming 
 
 **FACT**: Law enforcement agencies NEVER conduct arrests, trials, or verifications via Skype or WhatsApp video calls. Government agencies NEVER ask citizens to transfer money to verify innocence.',
                 20,
-                'https://www.youtube.com/embed/V9L8_K2zWdM',
+                'https://www.youtube-nocookie.com/embed/YHyfnwbfxc4',
                 'DO: Disconnect suspicious video calls immediately and call your local police station or 112.|DO: Involve your children or trusted younger relatives before any major online transaction.|DON\'T: Panic when callers use legal terms like CBI, ED, Police, or Court Warrant over phone.|DON\'T: Allow anyone remote access to your phone or computer.',
                 '1. Save 1930 and 112 in large fonts on senior smartphones.|2. Disable international incoming calls if not required.|3. Visit the local bank branch in person for KYC updates.',
                 3
