@@ -7,7 +7,8 @@ use PDO;
 class AuthController {
     public static function initSession(): void {
         if (session_status() === PHP_SESSION_NONE) {
-            $sessionPath = __DIR__ . '/../../storage/sessions';
+            $isVercel = (bool)(getenv('VERCEL') ?: getenv('NOW_REGION'));
+            $sessionPath = $isVercel ? '/tmp/sessions' : (__DIR__ . '/../../storage/sessions');
             if (!is_dir($sessionPath)) {
                 @mkdir($sessionPath, 0755, true);
             }

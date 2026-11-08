@@ -1,0 +1,6 @@
+.git
+.github
+*.bat
+*.ps1
+storage/sessions/*
+storage/logs/*

@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  cyber-garud:
+    build: .
+    container_name: cyber-garud-samhita
+    ports:
+      - "8765:80"
+      - "8001:8001"
+    volumes:
+      - ./storage/database:/var/www/html/storage/database
+    environment:
+      - APP_ENV=production
+      - THREATTRACE_API_URL=http://127.0.0.1:8001
+    restart: unless-stopped

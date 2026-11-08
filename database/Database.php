@@ -9,10 +9,26 @@ class Database {
 
     public static function getConnection(): PDO {
         if (self::$instance === null) {
-            $dbPath = __DIR__ . '/../../storage/database/cyber_garud.sqlite';
+            $isVercel = (bool)(getenv('VERCEL') ?: getenv('NOW_REGION'));
+            $customDbPath = getenv('DB_PATH');
+
+            if ($customDbPath) {
+                $dbPath = $customDbPath;
+            } elseif ($isVercel) {
+                // In Vercel serverless environment, local root is read-only.
+                // Copy the pre-seeded sqlite template to writable /tmp
+                $bundled = __DIR__ . '/../storage/database/cyber_garud.sqlite';
+                $dbPath = '/tmp/cyber_garud.sqlite';
+                if (!file_exists($dbPath) && file_exists($bundled)) {
+                    @copy($bundled, $dbPath);
+                }
+            } else {
+                $dbPath = __DIR__ . '/../storage/database/cyber_garud.sqlite';
+            }
+
             $dbDir = dirname($dbPath);
             if (!is_dir($dbDir)) {
-                mkdir($dbDir, 0755, true);
+                @mkdir($dbDir, 0755, true);
             }
 
             $isNew = !file_exists($dbPath);

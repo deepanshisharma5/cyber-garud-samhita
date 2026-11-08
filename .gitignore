@@ -1,6 +1,8 @@
 # Cyber Garud Samhita - .gitignore
 storage/logs/*
+!storage/logs/.gitkeep
 storage/sessions/*
+!storage/sessions/.gitkeep
 !storage/database/cyber_garud.sqlite
 __pycache__/
 *.pyc

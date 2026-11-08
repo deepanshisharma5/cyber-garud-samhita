@@ -11,7 +11,8 @@ if (php_sapi_name() === 'cli-server') {
 }
 
 // Session configuration
-$sessionPath = __DIR__ . '/../storage/sessions';
+$isVercel = (bool)(getenv('VERCEL') ?: getenv('NOW_REGION'));
+$sessionPath = $isVercel ? '/tmp/sessions' : (__DIR__ . '/../storage/sessions');
 if (!is_dir($sessionPath)) {
     @mkdir($sessionPath, 0755, true);
 }
