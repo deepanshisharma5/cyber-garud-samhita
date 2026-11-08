@@ -15,8 +15,11 @@ require __DIR__ . '/../layouts/navbar.php';
                 <span class="text-muted small">दृष्टि (Vision) • Specialised technical analysis engine integrated with ThreatTrace for email, URL and IP triage.</span>
             </div>
             <div class="d-flex gap-2 mt-2 mt-md-0">
+                <a href="http://127.0.0.1:8001" target="_blank" class="btn btn-sm btn-cgs-accent">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> Open ThreatTrace Visual Lab (:8001)
+                </a>
                 <span class="badge bg-success-subtle text-success d-flex align-items-center gap-1">
-                    <i class="bi bi-cpu"></i> ThreatTrace Engine Ready
+                    <i class="bi bi-cpu"></i> ThreatTrace v4 Connected
                 </span>
             </div>
         </div>

@@ -74,7 +74,12 @@ require __DIR__ . '/../layouts/navbar.php';
                                 </span>
                                 <h4 class="fw-bold mb-0"><?= htmlspecialchars($analysis['verdict'] ?? 'Analysis Completed') ?></h4>
                             </div>
-                            <span class="badge bg-secondary-subtle text-secondary font-monospace" style="font-size: 0.72rem;">Engine: <?= htmlspecialchars($result['engine'] ?? 'ThreatTrace') ?></span>
+                            <div class="d-flex align-items-center gap-2">
+                                <a href="http://127.0.0.1:8001" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i> ThreatTrace Visual Lab
+                                </a>
+                                <span class="badge bg-secondary-subtle text-secondary font-monospace" style="font-size: 0.72rem;">Engine: <?= htmlspecialchars($result['engine'] ?? 'ThreatTrace') ?></span>
+                            </div>
                         </div>
 
                         <!-- Email Header Metadata -->
@@ -136,6 +141,18 @@ require __DIR__ . '/../layouts/navbar.php';
                                         <strong class="d-block text-primary">Hop #<?= $h['hop_number'] ?> <?= $h['relay_ip'] ? "[IP: {$h['relay_ip']}]" : "" ?></strong>
                                         <span class="text-muted font-monospace" style="font-size: 0.75rem; word-break: break-all;"><?= htmlspecialchars($h['raw_hop']) ?></span>
                                     </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- MITRE ATT&CK Mapping (if detected by ThreatTrace) -->
+                        <?php if (!empty($result['mitre'])): ?>
+                            <h6 class="fw-bold text-danger mb-2"><i class="bi bi-diagram-2 me-1"></i> MITRE ATT&CK® Techniques Mapped</h6>
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                <?php foreach ($result['mitre'] as $mItem): ?>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-2 font-monospace" style="font-size: 0.75rem;">
+                                        <strong><?= htmlspecialchars($mItem[0]) ?></strong>: <?= htmlspecialchars($mItem[1]) ?>
+                                    </span>
                                 <?php endforeach; ?>
                             </div>
                         <?php endif; ?>
