@@ -148,6 +148,14 @@ class ApiController {
                 self::jsonSuccess($res, $requestId, $nowUtc);
             }
 
+            if ($endpoint === '/cybersaathi/analyze' && $method === 'POST') {
+                $msg = trim($input['message'] ?? '');
+                if (empty($msg)) self::jsonError('VALIDATION_FAILED', 'Message cannot be empty', 422, [], $requestId, $nowUtc);
+
+                $res = CyberSaathiService::analyzeSuspiciousMessage($msg);
+                self::jsonSuccess($res, $requestId, $nowUtc);
+            }
+
             // 5. DRISHTI / ThreatTrace APIs
             if ($endpoint === '/threattrace/email-analyses' && $method === 'POST') {
                 if (!empty($_FILES['file']['tmp_name'])) {

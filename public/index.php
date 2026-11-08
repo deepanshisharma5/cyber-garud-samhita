@@ -185,6 +185,10 @@ switch (true) {
         \App\Controllers\CyberSaathiController::sendMessage();
         break;
 
+    case ($uri === '/cybersaathi/analyze'):
+        \App\Controllers\CyberSaathiController::analyzeMessage();
+        break;
+
     // Certifications Hub
     case ($uri === '/certifications'):
         \App\Controllers\CertificationsController::index();

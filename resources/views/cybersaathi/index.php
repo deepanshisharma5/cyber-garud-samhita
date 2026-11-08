@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
         container.scrollTop = container.scrollHeight;
 
         try {
-            const res = await fetch('/api/v1/cybersaathi/messages', {
+            let res = await fetch('/api/v1/cybersaathi/messages', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -152,25 +152,71 @@ document.addEventListener('DOMContentLoaded', () => {
                 })
             });
 
+            if (!res.ok) {
+                res = await fetch('/cybersaathi/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: text,
+                        language: langSelect.value,
+                        session_id: currentSessionId
+                    })
+                });
+            }
+
             const json = await res.json();
             typingEl.remove();
 
             if (json.data && json.data.reply) {
                 currentSessionId = json.data.session_id;
                 appendBubble(json.data.reply, 'assistant');
+            } else if (json.reply) {
+                currentSessionId = json.session_id;
+                appendBubble(json.reply, 'assistant');
             } else {
                 appendBubble("I encountered an issue processing your request. Please try again.", 'assistant');
             }
         } catch (err) {
+            try {
+                // Secondary fallback attempt
+                const fallbackRes = await fetch('/cybersaathi/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: text,
+                        language: langSelect.value,
+                        session_id: currentSessionId
+                    })
+                });
+                const fallbackJson = await fallbackRes.json();
+                typingEl.remove();
+                if (fallbackJson.data && fallbackJson.data.reply) {
+                    appendBubble(fallbackJson.data.reply, 'assistant');
+                    return;
+                }
+            } catch(e) {}
+
             typingEl.remove();
             appendBubble("Network error connecting to CyberSaathi service. Please check your connection.", 'assistant');
         }
     });
 
+    function formatMarkdown(text) {
+        if (!text) return '';
+        let escaped = text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        escaped = escaped.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        escaped = escaped.replace(/`([^`]+)`/g, '<code class="px-1 bg-secondary-subtle rounded">$1</code>');
+        return escaped.replace(/\n/g, '<br>');
+    }
+
     function appendBubble(content, sender) {
         const bubble = document.createElement('div');
         bubble.className = `chat-bubble chat-bubble-${sender}`;
-        bubble.innerHTML = content.replace(/\n/g, '<br>');
+        bubble.innerHTML = formatMarkdown(content);
         container.appendChild(bubble);
         container.scrollTop = container.scrollHeight;
     }
