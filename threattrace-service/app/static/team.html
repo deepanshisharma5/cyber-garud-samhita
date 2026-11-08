@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThreatTrace | Our Team</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+.teamPage{min-height:100vh;padding:32px 5vw 70px;background:
+radial-gradient(circle at 80% 0%,rgba(42,132,191,.08),transparent 30%),
+#071018}
+.teamTop{max-width:1180px;margin:0 auto 28px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.backBtn{display:inline-flex;align-items:center;gap:7px;border:1px solid #294b60;background:#0c1d2a;color:#bfe6fa;border-radius:9px;padding:10px 13px;text-decoration:none;font-size:11px;font-weight:700}
+.backBtn:hover{background:#123149}
+.teamIntro{max-width:1180px;margin:0 auto 28px}
+.teamIntro .eyebrow{display:block;margin-bottom:8px}
+.teamIntro h1{font-size:42px;letter-spacing:-1px;margin:0 0 9px}
+.teamIntro p{max-width:720px;color:#8299aa;font-size:13px;line-height:1.7;margin:0}
+.teamGrid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.memberCard{background:linear-gradient(145deg,#0b1a26,#09141e);border:1px solid #1a374b;border-radius:16px;padding:16px;transition:.18s}
+.memberCard:hover{transform:translateY(-2px);border-color:#327da6}
+.photoPlaceholder{height:210px;border-radius:11px;border:1px dashed #315b73;background:
+linear-gradient(135deg,#0c2535,#08141f);display:grid;place-items:center;text-align:center;color:#5d8499;position:relative;overflow:hidden}
+.initial{position:absolute;font-size:54px;font-weight:900;color:#2a6688;opacity:.35}
+.memberMeta{padding:14px 3px 2px}
+.memberNo{font-size:8px;letter-spacing:1.8px;color:#5285a1;font-weight:800}
+.memberMeta h2{font-size:18px;margin:6px 0 4px}
+.designation{display:block;color:#70c6ef;font-size:10px;font-weight:700;letter-spacing:.4px}
+.memberMeta p{color:#718a9b;font-size:10px;line-height:1.55;margin:9px 0 0}
+.teamNote{max-width:1180px;margin:25px auto 0;padding:13px 15px;border:1px solid #19384b;border-radius:10px;background:#0a1924;color:#668396;font-size:9px;line-height:1.6}
+@media(max-width:800px){.teamGrid{grid-template-columns:1fr 1fr}.teamIntro h1{font-size:34px}}
+@media(max-width:520px){.teamPage{padding:18px 13px 45px}.teamTop{margin-bottom:22px}.teamGrid{grid-template-columns:1fr}.photoPlaceholder{height:240px}.teamIntro h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="teamPage">
+  <div class="teamTop">
+    <div class="brand">
+      <span class="mark">T</span>
+      <div><b>THREATTRACE</b><small>FORENSIC INTELLIGENCE</small></div>
+    </div>
+    <a class="backBtn" href="/">← Back to Investigation Console</a>
+  </div>
+
+  <section class="teamIntro">
+    <span class="eyebrow">TEAM THREATTRACE</span>
+    <h1>Meet Our Team</h1>
+  </section>
+
+  <section class="teamGrid">
+    <article class="memberCard">
+      <div class="photoPlaceholder">
+      <img src="/static/images/deepanshi.jpg" alt="Deepanshi Sharma">
+</div>
+      <div class="memberMeta"><span class="memberNo">TEAM LEADER</span><h2>Deepanshi Sharma</h2><span class="designation">Project Coordination & Development</span></div>
+    </article>
+    <article class="memberCard">
+      <div class="photoPlaceholder">
+      <img src="/static/images/aman-bhardwaj.jpg" alt="Aman Bhardwaj">
+</div>
+      <div class="memberMeta"><span class="memberNo">TEAM MEMBER 01</span><h2>Aman Bhardwaj</h2><span class="designation">Research & Presentation</span></div>
+    </article>
+    <article class="memberCard">
+      <div class="photoPlaceholder">
+      <img src="/static/images/vaibhav-singh.jpg" alt="Vaibhav Singh">
+</div>
+      <div class="memberMeta"><span class="memberNo">TEAM MEMBER 02</span><h2>Vaibhav Singh</h2><span class="designation">Cybersecurity Research</span></div>
+    </article>
+    <article class="memberCard">
+      <div class="photoPlaceholder">
+      <img src="/static/images/anurag-yadav.jpg" alt="Anurag Yadav">
+</div>
+      <div class="memberMeta"><span class="memberNo">TEAM MEMBER 03</span><h2>Anurag Yadav</h2><span class="designation">Testing & Documentation</span></div>
+    </article>
+    <article class="memberCard">
+      <div class="photoPlaceholder">
+      <img src="/static/images/naitik-bansal.jpg" alt="Naitik Bansal">
+</div>
+      <div class="memberMeta"><span class="memberNo">TEAM MEMBER 04</span><h2>Naitik Bansal</h2><span class="designation">Data & Visualization</span></div>
+    </article>
+    <article class="memberCard">
+      <div class="photoPlaceholder">
+      <img src="/static/images/aman-bhushan.jpg" alt="Aman Bhushan">
+</div>
+      <div class="memberMeta"><span class="memberNo">TEAM MEMBER 05</span><h2>Aman Bhushan</h2><span class="designation">Frontend & UI Design</span></div>
+    </article>
+  </section>
+
+</div>
+</body>
+</html>

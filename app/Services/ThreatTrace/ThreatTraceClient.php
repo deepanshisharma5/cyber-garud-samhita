@@ -6,18 +6,18 @@ use Exception;
 class ThreatTraceClient {
     private static string $baseUrl = 'http://127.0.0.1:8001';
 
-    public static function analyzeEmailFile(string $filePath, string $originalFilename = 'sample.eml'): array {
-        // 1. Try communicating with Python ThreatTrace Engine first
+    public static function analyzeEmailFile(string $filePath, string $originalFilename = 'sample.eml', bool $liveEnrichment = false): array {
+        // 1. Communicate with ThreatTrace v4 Prototype FastAPI microservice
         if (self::isServiceAvailable()) {
             try {
                 $curl = curl_init();
                 $cfile = new \CURLFile($filePath, 'message/rfc822', $originalFilename);
                 curl_setopt_array($curl, [
-                    CURLOPT_URL => self::$baseUrl . '/internal/v1/email/analyse',
+                    CURLOPT_URL => self::$baseUrl . '/api/upload?live_enrichment=' . ($liveEnrichment ? 'true' : 'false'),
                     CURLOPT_POST => true,
                     CURLOPT_POSTFIELDS => ['file' => $cfile],
                     CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_TIMEOUT => 8
+                    CURLOPT_TIMEOUT => 12
                 ]);
                 $response = curl_exec($curl);
                 $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
@@ -25,40 +25,40 @@ class ThreatTraceClient {
 
                 if ($httpCode === 200 && $response) {
                     $decoded = json_decode($response, true);
-                    if ($decoded && !empty($decoded['success'])) {
-                        return $decoded;
+                    if ($decoded && isset($decoded['score'])) {
+                        return self::normalizeThreatTraceOutput($decoded, $originalFilename);
                     }
                 }
             } catch (Exception $e) {
-                // Fall through to native PHP analysis
+                // Fall through to native engine
             }
         }
 
-        // 2. Built-in High-Accuracy PHP Engine (Fallback & Native mode)
+        // 2. Built-in Native Fallback Engine
         return self::nativeAnalyzeEmail(file_get_contents($filePath), $originalFilename);
     }
 
-    public static function analyzeUrl(string $url): array {
+    public static function analyzeRawEmail(string $rawContent, bool $liveEnrichment = false): array {
         if (self::isServiceAvailable()) {
             try {
-                $payload = json_encode(['url' => $url]);
+                $payload = json_encode(['raw' => $rawContent, 'live_enrichment' => $liveEnrichment]);
                 $curl = curl_init();
                 curl_setopt_array($curl, [
-                    CURLOPT_URL => self::$baseUrl . '/internal/v1/url/analyse',
+                    CURLOPT_URL => self::$baseUrl . '/api/analyze',
                     CURLOPT_POST => true,
                     CURLOPT_POSTFIELDS => $payload,
                     CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
                     CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_TIMEOUT => 5
+                    CURLOPT_TIMEOUT => 10
                 ]);
                 $response = curl_exec($curl);
                 $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
                 curl_close($curl);
 
                 if ($httpCode === 200 && $response) {
-                    $res = json_decode($response, true);
-                    if ($res && isset($res['data'])) {
-                        return $res['data'];
+                    $decoded = json_decode($response, true);
+                    if ($decoded && isset($decoded['score'])) {
+                        return self::normalizeThreatTraceOutput($decoded, 'raw_input.eml');
                     }
                 }
             } catch (Exception $e) {
@@ -66,43 +66,45 @@ class ThreatTraceClient {
             }
         }
 
-        // Native URL heuristic analysis
+        return self::nativeAnalyzeEmail($rawContent, 'raw_input.eml');
+    }
+
+    public static function getPreloadedCases(): array {
+        if (self::isServiceAvailable()) {
+            try {
+                $res = @file_get_contents(self::$baseUrl . '/api/cases');
+                if ($res) {
+                    $arr = json_decode($res, true);
+                    if (is_array($arr)) return $arr;
+                }
+            } catch (Exception $e) {}
+        }
+        return [];
+    }
+
+    public static function getLedger(): array {
+        if (self::isServiceAvailable()) {
+            try {
+                $res = @file_get_contents(self::$baseUrl . '/api/ledger');
+                if ($res) {
+                    $arr = json_decode($res, true);
+                    if (is_array($arr)) return $arr;
+                }
+            } catch (Exception $e) {}
+        }
+        return [];
+    }
+
+    public static function analyzeUrl(string $url): array {
         return self::nativeAnalyzeUrl($url);
     }
 
     public static function analyzeIp(string $ip): array {
-        if (self::isServiceAvailable()) {
-            try {
-                $payload = json_encode(['ip_address' => $ip]);
-                $curl = curl_init();
-                curl_setopt_array($curl, [
-                    CURLOPT_URL => self::$baseUrl . '/internal/v1/ip/analyse',
-                    CURLOPT_POST => true,
-                    CURLOPT_POSTFIELDS => $payload,
-                    CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_TIMEOUT => 5
-                ]);
-                $response = curl_exec($curl);
-                $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-                curl_close($curl);
-
-                if ($httpCode === 200 && $response) {
-                    $res = json_decode($response, true);
-                    if ($res && isset($res['data'])) {
-                        return $res['data'];
-                    }
-                }
-            } catch (Exception $e) {
-                // Fall through
-            }
-        }
-
         return self::nativeAnalyzeIp($ip);
     }
 
     public static function isServiceAvailable(): bool {
-        $ch = curl_init(self::$baseUrl . '/health');
+        $ch = curl_init(self::$baseUrl . '/api/cases');
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, 1);
         $res = curl_exec($ch);
@@ -111,20 +113,84 @@ class ThreatTraceClient {
         return ($code === 200);
     }
 
+    private static function normalizeThreatTraceOutput(array $tt, string $filename): array {
+        $score = $tt['score'] ?? 50;
+        $riskLevel = $score >= 71 ? 'Critical' : ($score >= 31 ? 'High' : 'Low');
+
+        $indicators = [];
+        foreach ($tt['evidence'] ?? [] as $ev) {
+            $indicators[] = [
+                'type' => 'Evidence Flag',
+                'value' => $ev,
+                'severity' => $score >= 71 ? 'High' : 'Medium'
+            ];
+        }
+
+        $hops = [];
+        foreach ($tt['relays'] ?? [] as $r) {
+            $hops[] = [
+                'hop_number' => $r['hop'] ?? 1,
+                'raw_hop' => ($r['host'] ?? '') . " [" . ($r['location'] ?? 'Unknown') . "] " . ($r['raw'] ?? ''),
+                'relay_ip' => $r['ip'] ?? null
+            ];
+        }
+
+        return [
+            'success' => true,
+            'engine' => 'ThreatTrace-v4-Engine',
+            'file_info' => [
+                'filename' => $filename,
+                'hashes' => [
+                    'sha256' => $tt['evidence_hash'] ?? hash('sha256', $filename),
+                    'timestamp_utc' => $tt['collected'] ?? gmdate('Y-m-d\TH:i:s\Z')
+                ]
+            ],
+            'parsed_headers' => [
+                'sender' => $tt['from'] ?? '',
+                'recipient' => '',
+                'reply_to' => $tt['reply_to'] ?? '',
+                'subject' => $tt['subject'] ?? '(No Subject)',
+                'date' => $tt['collected'] ?? '',
+                'message_id' => $tt['message_id'] ?? ''
+            ],
+            'authentication' => [
+                'spf' => strtolower($tt['auth']['spf'] ?? 'unknown'),
+                'dkim' => strtolower($tt['auth']['dkim'] ?? 'unknown'),
+                'dmarc' => strtolower($tt['auth']['dmarc'] ?? 'unknown'),
+                'raw_auth_results' => $tt['authentication_results'] ?? 'Evaluated via ThreatTrace v4'
+            ],
+            'route_hops' => $hops,
+            'mitre' => $tt['mitre'] ?? [],
+            'ledger' => $tt['ledger'] ?? null,
+            'alert_decision' => $tt['alert']['decision'] ?? 'DELIVER',
+            'url_analysis' => $tt['url_analysis'] ?? [],
+            'analysis' => [
+                'risk_score' => $score,
+                'risk_level' => $riskLevel,
+                'verdict' => $tt['category'] ?? 'Threat Detected',
+                'threat_indicators' => $indicators,
+                'technical_observations' => $tt['evidence'] ?? [],
+                'extracted_urls' => $tt['iocs']['urls'] ?? [],
+                'extracted_ips' => $tt['iocs']['ips'] ?? [],
+                'recommendation' => [
+                    "SOC Policy Recommendation: " . ($tt['alert']['decision'] ?? 'INVESTIGATE'),
+                    "Do NOT click any extracted URLs or execute attachments.",
+                    "Log this case in ANVESHAN to preserve the tamper-evident hash chain."
+                ]
+            ]
+        ];
+    }
+
     private static function nativeAnalyzeEmail(string $rawContent, string $filename): array {
         $sha256 = hash('sha256', $rawContent);
         $sha1 = hash('sha1', $rawContent);
         $md5 = hash('md5', $rawContent);
 
-        // Split headers and body
         $parts = explode("\r\n\r\n", $rawContent, 2);
-        if (count($parts) < 2) {
-            $parts = explode("\n\n", $rawContent, 2);
-        }
+        if (count($parts) < 2) $parts = explode("\n\n", $rawContent, 2);
         $headerText = $parts[0] ?? '';
         $bodyText = $parts[1] ?? '';
 
-        // Extract metadata
         $sender = self::extractHeader($headerText, 'From');
         $recipient = self::extractHeader($headerText, 'To');
         $replyTo = self::extractHeader($headerText, 'Reply-To');
@@ -132,7 +198,6 @@ class ThreatTraceClient {
         $date = self::extractHeader($headerText, 'Date');
         $messageId = self::extractHeader($headerText, 'Message-ID');
 
-        // Extract Received hops
         preg_match_all('/^Received:\s*(.*?)(?=^Received:|\Z)/msi', $headerText, $hopMatches);
         $routeHops = [];
         $hopIdx = 1;
@@ -148,7 +213,6 @@ class ThreatTraceClient {
             }
         }
 
-        // Authentication evaluation
         $authResults = self::extractHeader($headerText, 'Authentication-Results');
         $receivedSpf = self::extractHeader($headerText, 'Received-SPF');
         $dkimSig = self::extractHeader($headerText, 'DKIM-Signature');
@@ -174,15 +238,12 @@ class ThreatTraceClient {
             $dmarc = 'fail';
         }
 
-        // Extract URLs
         preg_match_all('/https?:\/\/(?:[a-zA-Z0-9-]+\.)+[a-zA-Z0-9.\/_-]+/i', $rawContent, $urlMatches);
         $urls = array_unique($urlMatches[0] ?? []);
 
-        // Extract IPs
         preg_match_all('/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/', $rawContent, $ipMatches);
         $ips = array_unique($ipMatches[0] ?? []);
 
-        // Risk Heuristics
         $score = 0;
         $indicators = [];
         $observations = [];
@@ -244,6 +305,7 @@ class ThreatTraceClient {
                 'raw_auth_results' => $authResults ?: 'None evaluated'
             ],
             'route_hops' => $routeHops,
+            'alert_decision' => $score >= 71 ? 'QUARANTINE + SOC ALERT' : 'DELIVER',
             'analysis' => [
                 'risk_score' => $score,
                 'risk_level' => $riskLevel,

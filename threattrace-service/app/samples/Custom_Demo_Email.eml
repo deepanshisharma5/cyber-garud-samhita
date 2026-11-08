@@ -1,0 +1,18 @@
+From: collaboration@cloud-share-alert.example
+To: analyst@organization.example
+Reply-To: support@xn--cloud-shre-9za.example
+Return-Path: bounce@mailer.cloud-share-alert.example
+Subject: Project calendar invitation - review requested
+Message-ID: <custom-demo-001@cloud-share-alert.example>
+Date: Thu, 24 Sep 2026 14:10:00 +0530
+Authentication-Results: mx.organization.example; spf=pass smtp.mailfrom=mailer.cloud-share-alert.example; dkim=pass header.d=cloud-share-alert.example; dmarc=fail header.from=cloud-share-alert.example
+Received: from workstation.local (10.0.0.21) by mail.organization.example; Thu, 24 Sep 2026 14:10:03 +0530
+Received: from relay.cloud-share-alert.example (198.51.100.77) by mail.organization.example; Thu, 24 Sep 2026 14:10:02 +0530
+Content-Type: text/plain; charset="utf-8"
+
+A project calendar invitation has been shared with you.
+
+Please review the invitation and open the shared calendar:
+https://xn--cloud-shre-9za.example/%76%69%65%77
+
+If you did not expect this notification, contact support.

@@ -1,0 +1,2397 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>ThreatTrace | SIH Investigation Console</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="shell">
+
+    <aside>
+
+        <div class="brand">
+            <span class="mark">T</span>
+            <div>
+                <b>THREATTRACE</b>
+                <small>FORENSIC INTELLIGENCE</small>
+            </div>
+        </div>
+
+        <a class="teamButton" href="/static/team.html">
+            ♙ View My Team
+        </a>
+
+        <nav>
+            <button class="nav active" data-view="overview">
+                ◈ Overview
+            </button>
+
+            <button class="nav" data-view="cases">
+                ▣ Case Queue
+                <span id="caseCount">3</span>
+            </button>
+
+            <button class="nav" data-view="lab">
+                ⇧ EML Forensic Lab
+            </button>
+
+            <button class="nav" data-view="graph">
+                ⌘ Investigation Graph
+            </button>
+
+            <button class="nav" data-view="intel">
+                ⌖ Infrastructure
+            </button>
+
+            <button class="nav" data-view="evidence">
+                ⛓ Evidence Ledger
+            </button>
+
+            <button class="nav" data-view="reports">
+                ▤ Reports
+            </button>
+        </nav>
+
+        <div class="system">
+            <span class="dot"></span>
+            Analysis Engine Online
+            <br>
+            <small>
+                Forensic MVP • live enrichment opt-in • AI-ready
+            </small>
+        </div>
+
+    </aside>
+
+
+    <main>
+
+        <header>
+
+            <div>
+                <span class="eyebrow">
+                    SOC / DIGITAL FORENSICS
+                </span>
+
+                <h1 id="title">
+                    Investigation Overview
+                </h1>
+            </div>
+
+            <div class="headerRight">
+                <span class="live">
+                    <i></i> LIVE CONSOLE
+                </span>
+
+                <span id="clock"></span>
+            </div>
+
+        </header>
+
+
+        <!-- OVERVIEW -->
+
+        <section id="overview" class="view active">
+
+            <div class="hero">
+
+                <div>
+
+                    <span class="eyebrow">
+                        SIH26106 ALIGNMENT
+                    </span>
+
+                    <h2>
+                        From suspicious email<br>
+                        to <em>investigation-ready</em> evidence.
+                    </h2>
+
+                    <p>
+                        Parse the complete .EML, authenticate the sender,
+                        extract IOCs, reconstruct relay paths, enrich
+                        infrastructure, correlate related cases, preserve
+                        evidence and generate an analyst-ready report.
+                    </p>
+
+                    <div class="heroPills">
+                        <span>HEADER FORENSICS</span>
+                        <span>IOC CORRELATION</span>
+                        <span>GEO TRACE</span>
+                        <span>CHAIN OF CUSTODY</span>
+                    </div>
+
+                </div>
+
+
+                <div class="heroGraph">
+
+                    <div class="orb">
+                        THREAT<br>
+                        <b>TRACE</b>
+                    </div>
+
+                    <div class="nodes">
+                        <span>EMAIL</span>
+                        <span>AUTH</span>
+                        <span>IOC</span>
+                        <span>TRACE</span>
+                        <span>GRAPH</span>
+                        <span>CASE</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="statGrid">
+
+                <div class="stat">
+                    <small>ACTIVE CASES</small>
+                    <b id="statCases">3</b>
+                    <span>Preloaded + analyst uploads</span>
+                </div>
+
+                <div class="stat">
+                    <small>HIGH RISK</small>
+                    <b id="statHigh">02</b>
+                    <span>Quarantine policy threshold ≥71</span>
+                </div>
+
+                <div class="stat">
+                    <small>IOC OBJECTS</small>
+                    <b id="statIocs">08+</b>
+                    <span>IP • domain • URL • file</span>
+                </div>
+
+                <div class="stat">
+                    <small>EVIDENCE INTEGRITY</small>
+                    <b>SHA-256</b>
+                    <span>Local tamper-evident ledger</span>
+                </div>
+
+            </div>
+
+
+            <div class="sectionHead">
+
+                <div>
+                    <span class="eyebrow">
+                        CASE QUEUE
+                    </span>
+
+                    <h3>
+                        Priority investigations
+                    </h3>
+                </div>
+
+                <button class="primary" onclick="showView('lab')">
+                    Analyze your .EML →
+                </button>
+
+            </div>
+
+            <div id="caseCards" class="caseGrid"></div>
+
+        </section>
+
+
+        <!-- CASES -->
+
+        <section id="cases" class="view">
+
+            <div class="sectionHead">
+
+                <div>
+                    <span class="eyebrow">
+                        INVESTIGATIONS
+                    </span>
+
+                    <h2>
+                        Case Queue & Campaigns
+                    </h2>
+
+                    <p>
+                        Search, filter, correlate related infrastructure
+                        and open full evidence.
+                    </p>
+                </div>
+
+                <button class="primary" onclick="showView('lab')">
+                    ＋ Analyze .EML
+                </button>
+
+            </div>
+
+
+            <div class="toolbar">
+
+                <input
+                    id="caseSearch"
+                    placeholder="Search case ID, subject, sender, domain, IOC..."
+                    oninput="renderCases()"
+                >
+
+                <select
+                    id="severityFilter"
+                    onchange="renderCases()"
+                >
+                    <option value="ALL">
+                        All severities
+                    </option>
+
+                    <option>
+                        HIGH
+                    </option>
+
+                    <option>
+                        MEDIUM
+                    </option>
+
+                    <option>
+                        LOW
+                    </option>
+                </select>
+
+
+                <select
+                    id="statusFilter"
+                    onchange="renderCases()"
+                >
+                    <option value="ALL">
+                        All statuses
+                    </option>
+
+                    <option>
+                        New
+                    </option>
+
+                    <option>
+                        Open
+                    </option>
+
+                    <option>
+                        Under Review
+                    </option>
+
+                    <option>
+                        Contained
+                    </option>
+                </select>
+
+            </div>
+
+
+            <div
+                id="campaignStrip"
+                class="campaignStrip"
+            ></div>
+
+            <div
+                id="allCases"
+                class="caseList"
+            ></div>
+
+        </section>
+
+
+        <!-- EML LAB -->
+
+        <section id="lab" class="view">
+
+            <div class="sectionHead">
+
+                <div>
+
+                    <span class="eyebrow">
+                        RAW EMAIL INGESTION
+                    </span>
+
+                    <h2>
+                        EML Forensic Lab
+                    </h2>
+
+                    <p>
+                        Upload a real <b>.eml</b> file and ThreatTrace
+                        will execute the complete local forensic pipeline.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="privacyNotice">
+
+                <b>Privacy control:</b>
+                local parsing never sends the email to external services.
+                Enable <b>Live Enrichment</b> only when you want public
+                IP/domain intelligence queries.
+
+            </div>
+
+
+            <div class="labGrid">
+
+                <div class="uploadPanel">
+
+                    <div class="drop" id="drop">
+
+                        <div class="uploadIcon">
+                            ⇧
+                        </div>
+
+                        <h3>
+                            Upload .EML
+                        </h3>
+
+                        <p>
+                            Drop the email here or choose it from your computer.
+                        </p>
+
+                        <input
+                            type="file"
+                            id="file"
+                            accept=".eml,message/rfc822"
+                        >
+
+                        <button
+                            class="secondary wide"
+                            type="button"
+                            onclick="loadDemoEmail()"
+                        >
+                            Load Included Demo .EML
+                        </button>
+
+                    </div>
+
+
+                    <label class="toggle">
+
+                        <input
+                            type="checkbox"
+                            id="liveToggle"
+                        >
+
+                        <span></span>
+
+                        Enable live DNS / RDAP / IP geolocation enrichment
+
+                    </label>
+
+
+                    <div class="labChecks">
+
+                        <span>✓ Header forensics</span>
+                        <span>✓ SPF / DKIM / DMARC</span>
+                        <span>✓ URL obfuscation</span>
+                        <span>✓ Attachment SHA-256</span>
+                        <span>✓ Relay reconstruction</span>
+                        <span>✓ Threat type + risk</span>
+                        <span>✓ Evidence ledger</span>
+                        <span>✓ Alert simulation</span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pastePanel">
+
+                    <div class="panelLabel">
+                        OR PASTE RAW MESSAGE
+                    </div>
+
+                    <textarea
+                        id="raw"
+                        placeholder="Paste complete raw .EML content here..."
+                    ></textarea>
+
+                    <button
+                        class="primary wide"
+                        onclick="analyzePaste()"
+                    >
+                        Run Complete Forensic Analysis
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="analysisResult"
+                class="hidden"
+            ></div>
+
+        </section>
+
+
+        <!-- GRAPH -->
+
+        <section id="graph" class="view">
+
+            <div class="sectionHead">
+
+                <div>
+
+                    <span class="eyebrow">
+                        CORRELATION ENGINE
+                    </span>
+
+                    <h2>
+                        Investigation Graph
+                    </h2>
+
+                    <p>
+                        Relationships are derived from observed IOCs.
+                        A relationship does not by itself prove common
+                        ownership or attacker identity.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="graphArea"
+                class="graphArea"
+            ></div>
+
+            <div
+                id="geoPanel"
+                class="geoPanel"
+            ></div>
+
+        </section>
+
+
+        <!-- INFRASTRUCTURE -->
+
+        <section id="intel" class="view">
+
+            <div class="sectionHead">
+
+                <div>
+
+                    <span class="eyebrow">
+                        INFRASTRUCTURE INTELLIGENCE
+                    </span>
+
+                    <h2>
+                        Observed Infrastructure
+                    </h2>
+
+                    <p>
+                        Demo cases use clearly labelled demo context.
+                        Uploaded cases can optionally query live public
+                        DNS/RDAP/IP data.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="intelGrid"
+                class="intelGrid"
+            ></div>
+
+        </section>
+
+
+        <!-- EVIDENCE -->
+
+        <section id="evidence" class="view">
+
+            <div class="sectionHead">
+
+                <div>
+
+                    <span class="eyebrow">
+                        EVIDENCE INTEGRITY
+                    </span>
+
+                    <h2>
+                        Tamper-Evident Evidence Ledger
+                    </h2>
+
+                    <p>
+                        Each analyzed email is hashed and appended to a
+                        local hash-linked evidence ledger. This is a
+                        blockchain-ready evidence layer, not a public
+                        blockchain network.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="ledgerExplain">
+
+                <span>EMAIL</span>
+                <i>→</i>
+                <span>SHA-256</span>
+                <i>→</i>
+                <span>CASE ID + TIMESTAMP</span>
+                <i>→</i>
+                <span>PREVIOUS BLOCK HASH</span>
+                <i>→</i>
+                <span>BLOCK HASH</span>
+
+            </div>
+
+
+            <div
+                id="ledgerTable"
+            ></div>
+
+        </section>
+
+
+        <!-- REPORTS -->
+
+        <section id="reports" class="view">
+
+            <div class="sectionHead">
+
+                <div>
+
+                    <span class="eyebrow">
+                        EVIDENCE OUTPUT
+                    </span>
+
+                    <h2>
+                        Forensic Reports
+                    </h2>
+
+                    <p>
+                        Generate a structured report and copy the complete
+                        forensic summary.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="reportArea"
+            ></div>
+
+        </section>
+
+
+        <div
+            id="drawer"
+            class="drawer"
+        >
+
+            <button
+                class="close"
+                onclick="closeDrawer()"
+            >
+                ×
+            </button>
+
+            <div
+                id="drawerContent"
+            ></div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+const $ = s => document.querySelector(s);
+
+let cases = [];
+let lastAnalysis = null;
+
+const esc = v =>
+    String(v ?? '').replace(
+        /[&<>'"]/g,
+        c => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            "'": '&#39;',
+            '"': '&quot;'
+        }[c])
+    );
+
+
+function clock() {
+    $('#clock').textContent = new Date().toLocaleString();
+}
+
+setInterval(clock, 1000);
+clock();
+
+
+async function load() {
+    cases = await fetch('/api/cases').then(r => r.json());
+    renderAll();
+}
+
+
+function renderAll() {
+    renderCases();
+    renderIntel();
+    renderGraph();
+    renderLedger();
+    updateStats();
+}
+
+
+function updateStats() {
+
+    $('#caseCount').textContent = cases.length;
+
+    $('#statCases').textContent = cases.length;
+
+    $('#statHigh').textContent =
+        String(
+            cases.filter(c => c.severity === 'HIGH').length
+        ).padStart(2, '0');
+
+    const n =
+        cases.reduce(
+            (a, c) => a + countIocs(c),
+            0
+        );
+
+    $('#statIocs').textContent = n + '+';
+
+}
+
+
+function showView(id) {
+
+    document
+        .querySelectorAll('.view')
+        .forEach(x => x.classList.remove('active'));
+
+    $('#' + id).classList.add('active');
+
+    document
+        .querySelectorAll('.nav')
+        .forEach(x =>
+            x.classList.toggle(
+                'active',
+                x.dataset.view === id
+            )
+        );
+
+    const titles = {
+        overview: 'Investigation Overview',
+        cases: 'Case Queue & Campaigns',
+        lab: 'EML Forensic Lab',
+        graph: 'Investigation Graph',
+        intel: 'Infrastructure Intelligence',
+        evidence: 'Evidence Ledger',
+        reports: 'Forensic Reports'
+    };
+
+    $('#title').textContent = titles[id];
+
+    if (id === 'graph') {
+        renderGraph();
+    }
+
+    if (id === 'evidence') {
+        renderLedger();
+    }
+
+}
+
+
+document
+    .querySelectorAll('.nav')
+    .forEach(
+        b => b.onclick = () => showView(b.dataset.view)
+    );
+
+
+function badge(s) {
+
+    return `
+        <span class="badge ${esc(
+            String(s)
+                .toLowerCase()
+                .replaceAll(' ', '-')
+        )}">
+            ${esc(s)}
+        </span>
+    `;
+
+}
+
+
+function countIocs(c) {
+
+    return (
+        (c.iocs?.ips || []).length +
+        (c.iocs?.domains || []).length +
+        (c.iocs?.urls || []).length +
+        (c.iocs?.attachments || []).length
+    );
+
+}
+
+
+function filteredCases() {
+
+    const q =
+        ($('#caseSearch')?.value || '').toLowerCase();
+
+    const f =
+        $('#severityFilter')?.value || 'ALL';
+
+    const s =
+        $('#statusFilter')?.value || 'ALL';
+
+    return cases.filter(
+        c =>
+            (f === 'ALL' || c.severity === f) &&
+            (s === 'ALL' || c.status === s) &&
+            (
+                !q ||
+                JSON.stringify(c)
+                    .toLowerCase()
+                    .includes(q)
+            )
+    );
+
+}
+
+
+function card(c) {
+
+    return `
+        <article
+            class="caseCard"
+            onclick="openCase('${esc(c.id)}')"
+        >
+
+            <div class="caseTop">
+
+                <span>
+                    ${esc(c.id)}
+                </span>
+
+                ${badge(c.severity)}
+
+            </div>
+
+            <h3>
+                ${esc(c.name)}
+            </h3>
+
+            <p>
+                ${esc(c.subject)}
+            </p>
+
+            <div class="caseMeta">
+
+                <span>
+                    ${esc(c.category)}
+                </span>
+
+                <b>
+                    ${c.score}/100
+                </b>
+
+            </div>
+
+            <div class="miniBar">
+                <i
+                    style="width:${Math.min(
+                        100,
+                        Number(c.score) || 0
+                    )}%"
+                ></i>
+            </div>
+
+            <footer>
+                ${esc(c.status)}
+                ·
+                ${countIocs(c)} evidence objects
+                ·
+                ${esc(
+                    (c.tags || [])
+                        .slice(0, 2)
+                        .join(' • ')
+                )}
+            </footer>
+
+        </article>
+    `;
+
+}
+
+
+function renderCases() {
+
+    const list = filteredCases();
+
+    $('#caseCards').innerHTML =
+        list.map(card).join('') ||
+        '<div class="empty">No matching cases.</div>';
+
+    $('#allCases').innerHTML =
+        list.map(card).join('') ||
+        '<div class="empty">No matching cases.</div>';
+
+    renderCampaigns();
+    updateStats();
+
+}
+
+
+function renderCampaigns() {
+
+    const groups = {};
+
+    cases.forEach(
+        c =>
+            (c.iocs?.domains || []).forEach(
+                d =>
+                    (groups[d] ??= []).push(c.id)
+            )
+    );
+
+    const shared =
+        Object.entries(groups)
+            .filter(([, v]) => v.length > 1);
+
+    $('#campaignStrip').innerHTML =
+        shared.length
+
+            ? shared
+                .map(
+                    ([d, v]) =>
+                        `
+                        <div class="campaign">
+
+                            <span>
+                                CAMPAIGN SIGNAL
+                            </span>
+
+                            <b>
+                                ${esc(d)}
+                            </b>
+
+                            <small>
+                                ${esc(v.join(' ↔ '))}
+                            </small>
+
+                        </div>
+                        `
+                )
+                .join('')
+
+            : `
+                <div class="campaign muted">
+
+                    <span>
+                        CAMPAIGN CORRELATION
+                    </span>
+
+                    <b>
+                        No shared IOC cluster detected in current case set
+                    </b>
+
+                    <small>
+                        Upload more emails to correlate repeated domains,
+                        IPs and URLs.
+                    </small>
+
+                </div>
+            `;
+
+}
+
+
+function openCase(id) {
+
+    const c =
+        cases.find(x => x.id === id);
+
+    if (!c) return;
+
+    $('#drawerContent').innerHTML =
+        detail(c, true);
+
+    $('#drawer').classList.add('open');
+
+}
+
+
+function closeDrawer() {
+
+    $('#drawer').classList.remove('open');
+
+}
+
+
+function authRow(c) {
+
+    return `
+        <div class="authRow">
+
+            ${Object.entries(c.auth || {})
+                .map(
+                    ([k, v]) =>
+                        `
+                        <div>
+
+                            <small>
+                                ${esc(k.toUpperCase())}
+                            </small>
+
+                            <b class="${esc(
+                                String(v).toLowerCase()
+                            )}">
+                                ${esc(v)}
+                            </b>
+
+                        </div>
+                        `
+                )
+                .join('')}
+
+        </div>
+    `;
+
+}
+
+
+function identity(c) {
+
+    return `
+        <div class="identityGrid">
+
+            <div>
+                <small>FROM</small>
+                <b>
+                    ${esc(c.from || 'Not available')}
+                </b>
+            </div>
+
+            <div>
+                <small>RETURN-PATH</small>
+                <b>
+                    ${esc(c.return_path || 'Not available')}
+                </b>
+            </div>
+
+            <div>
+                <small>REPLY-TO</small>
+                <b>
+                    ${esc(c.reply_to || 'Not available')}
+                </b>
+            </div>
+
+            <div>
+                <small>MESSAGE-ID</small>
+                <b>
+                    ${esc(c.message_id || 'Not available')}
+                </b>
+            </div>
+
+            <div>
+                <small>AUTHENTICATION-RESULTS</small>
+                <b>
+                    ${esc(
+                        c.authentication_results ||
+                        'Parsed from message where available'
+                    )}
+                </b>
+            </div>
+
+            <div>
+                <small>SUBJECT</small>
+                <b>
+                    ${esc(c.subject || '')}
+                </b>
+            </div>
+
+        </div>
+    `;
+
+}
+
+
+function detail(c, showReport = true) {
+
+    return `
+        <span class="eyebrow">
+            ${esc(c.id)} • ${esc(c.status)}
+        </span>
+
+        <h2>
+            ${esc(c.name)}
+        </h2>
+
+        <div class="risk">
+
+            <div class="gauge">
+                <b>${esc(c.score)}</b>
+                <small>/100</small>
+            </div>
+
+            <div>
+
+                <span class="eyebrow">
+                    RISK ASSESSMENT
+                </span>
+
+                <h3>
+                    ${esc(c.severity)} RISK
+                </h3>
+
+                <p>
+                    ${esc(c.category)}
+                </p>
+
+            </div>
+
+            <div
+                class="alertBox ${
+                    c.alert?.triggered
+                        ? 'alertHigh'
+                        : 'alertReview'
+                }"
+            >
+
+                <b>
+                    ${esc(
+                        c.alert?.decision ||
+                        'ANALYST REVIEW'
+                    )}
+                </b>
+
+                <small>
+                    ${esc(c.alert?.reason || '')}
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <h3>
+            Email Identity & Header Forensics
+        </h3>
+
+        ${identity(c)}
+
+        ${authRow(c)}
+
+
+        <div class="twoCol">
+
+            <div>
+
+                <h3>
+                    Evidence Chain
+                </h3>
+
+                <div class="evidence">
+
+                    ${(c.evidence || [])
+                        .map(
+                            (e, i) =>
+                                `
+                                <div>
+                                    <b>0${i + 1}</b>
+                                    ${esc(e)}
+                                </div>
+                                `
+                        )
+                        .join('')}
+
+                </div>
+
+            </div>
+
+
+            <div>
+
+                <h3>
+                    Attribution Support
+                </h3>
+
+                <div class="confidence">
+
+                    <b>
+                        ${esc(
+                            c.attribution_confidence ??
+                            'N/A'
+                        )}%
+                    </b>
+
+                    <span>
+                        Infrastructure / origin correlation confidence
+                    </span>
+
+                    <small>
+                        Probable associated infrastructure only —
+                        not proof of attacker identity.
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <h3>
+            Relay Path
+        </h3>
+
+        <div class="relay">
+
+            ${(c.relays || [])
+                .map(
+                    r =>
+                        `
+                        <div class="hop">
+
+                            <b>
+                                ${esc(r.hop)}
+                            </b>
+
+                            <span>
+
+                                ${esc(r.ip)}
+
+                                <small>
+                                    ${esc(r.host)}
+                                    ·
+                                    ${esc(r.location)}
+                                </small>
+
+                            </span>
+
+                        </div>
+                        `
+                )
+                .join('<i>↓</i>')}
+
+        </div>
+
+
+        <h3>
+            Indicators of Compromise
+        </h3>
+
+        <div class="iocbox">
+
+            ${[
+                'ips',
+                'domains',
+                'urls',
+                'attachments'
+            ]
+                .map(
+                    k =>
+                        `
+                        <div>
+
+                            <small>
+                                ${k.toUpperCase()}
+                            </small>
+
+                            ${(c.iocs?.[k] || [])
+                                .map(
+                                    x =>
+                                        `
+                                        <code>
+                                            ${
+                                                typeof x === 'string'
+                                                    ? esc(x)
+                                                    : esc(
+                                                        (x.filename || 'attachment') +
+                                                        ' · ' +
+                                                        (x.sha256 || '')
+                                                    )
+                                            }
+                                        </code>
+                                        `
+                                )
+                                .join('') ||
+                                '<span>None observed</span>'}
+
+                        </div>
+                        `
+                )
+                .join('')}
+
+        </div>
+
+
+        ${
+            (c.url_analysis || []).length
+                ? `
+                    <h3>
+                        URL / Obfuscation Analysis
+                    </h3>
+
+                    <div class="urlAnalysis">
+
+                        ${c.url_analysis
+                            .map(
+                                u =>
+                                    `
+                                    <div>
+
+                                        <b>
+                                            ${esc(u.risk)}
+                                        </b>
+
+                                        <code>
+                                            ${esc(u.url)}
+                                        </code>
+
+                                        <span>
+                                            ${esc(
+                                                (u.reasons || [])
+                                                    .join(' • ')
+                                            )}
+                                        </span>
+
+                                    </div>
+                                    `
+                            )
+                            .join('')}
+
+                    </div>
+                `
+                : ''
+        }
+
+
+        ${
+            (c.iocs?.attachments || []).length
+                ? `
+                    <h3>
+                        Attachment Analysis
+                    </h3>
+
+                    <div class="attachmentList">
+
+                        ${c.iocs.attachments
+                            .map(
+                                a =>
+                                    `
+                                    <div>
+
+                                        <b>
+                                            ${esc(a.filename)}
+                                        </b>
+
+                                        <span>
+                                            ${esc(a.mime || 'MIME unknown')}
+                                            ·
+                                            ${esc(a.size || 0)}
+                                            bytes
+                                        </span>
+
+                                        <code>
+                                            SHA-256:
+                                            ${esc(a.sha256)}
+                                        </code>
+
+                                        ${
+                                            a.macro_or_script
+                                                ? '<em>Macro/script-capable type</em>'
+                                                : ''
+                                        }
+
+                                    </div>
+                                    `
+                            )
+                            .join('')}
+
+                    </div>
+                `
+                : ''
+        }
+
+
+        <h3>
+            Infrastructure Context
+        </h3>
+
+        <div class="infraMini">
+
+            ${Object.entries(c.infrastructure || {})
+                .map(
+                    ([k, v]) =>
+                        `
+                        <div>
+
+                            <small>
+                                ${esc(
+                                    k
+                                        .replaceAll('_', ' ')
+                                        .toUpperCase()
+                                )}
+                            </small>
+
+                            <b>
+                                ${esc(v)}
+                            </b>
+
+                        </div>
+                        `
+                )
+                .join('')}
+
+        </div>
+
+
+        ${
+            c.live_intelligence
+                ? `
+                    <h3>
+                        Live Intelligence
+                    </h3>
+
+                    <div class="liveIntel">
+
+                        <pre>
+${esc(
+    JSON.stringify(
+        c.live_intelligence,
+        null,
+        2
+    )
+)}
+                        </pre>
+
+                    </div>
+                `
+                : ''
+        }
+
+
+        <h3>
+            MITRE Context
+        </h3>
+
+        <div class="mitre">
+
+            ${(c.mitre || [])
+                .map(
+                    x =>
+                        `
+                        <span>
+                            <b>
+                                ${esc(x[0])}
+                            </b>
+
+                            ${esc(x[1])}
+                        </span>
+                        `
+                )
+                .join('') ||
+                '<span>No mapping generated</span>'}
+
+        </div>
+
+
+        <h3>
+            Evidence Integrity
+        </h3>
+
+        <div class="integrity">
+
+            <div>
+
+                <small>
+                    CASE EVIDENCE SHA-256
+                </small>
+
+                <code>
+                    ${esc(
+                        c.evidence_hash ||
+                        'Not available'
+                    )}
+                </code>
+
+            </div>
+
+            <div>
+
+                <small>
+                    COLLECTED
+                </small>
+
+                <b>
+                    ${esc(c.collected || '')}
+                </b>
+
+            </div>
+
+            <div>
+
+                <small>
+                    AUDIT CHAIN
+                </small>
+
+                <span>
+                    ${esc(
+                        (c.chain || [])
+                            .join(' → ')
+                    )}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        ${
+            showReport
+                ? `
+                    <button
+                        class="primary wide"
+                        onclick="report('${esc(c.id)}')"
+                    >
+                        Generate Forensic Report
+                    </button>
+                `
+                : ''
+        }
+
+    `;
+
+}
+
+
+function renderIntel() {
+
+    let rows =
+        cases.flatMap(
+            c =>
+                (c.iocs?.ips || [])
+                    .map(
+                        ip => ({
+                            ip,
+                            c
+                        })
+                    )
+        );
+
+
+    $('#intelGrid').innerHTML =
+        rows
+            .map(
+                x => {
+
+                    let i =
+                        (x.c.relays || [])
+                            .find(
+                                r => r.ip === x.ip
+                            ) || {};
+
+                    return `
+                        <div class="intelCard">
+
+                            <div class="ip">
+                                ${esc(x.ip)}
+                            </div>
+
+                            <span>
+                                ${esc(
+                                    i.location ||
+                                    x.c.infrastructure?.location ||
+                                    'Unknown'
+                                )}
+                            </span>
+
+                            <b>
+                                ${esc(
+                                    i.host ||
+                                    x.c.infrastructure?.provider ||
+                                    'External infrastructure'
+                                )}
+                            </b>
+
+                            <small>
+                                ${esc(x.c.id)}
+                                ·
+                                ${esc(
+                                    x.c.live_intelligence
+                                        ? 'live-enriched'
+                                        : 'demo/local context'
+                                )}
+                            </small>
+
+                        </div>
+                    `;
+
+                }
+            )
+            .join('') ||
+        '<div class="empty">No infrastructure indicators.</div>';
+
+}
+
+
+function renderGraph() {
+
+    const nodes = [];
+    const edges = [];
+
+
+    cases.forEach(
+        c => {
+
+            nodes.push({
+                id: c.id,
+                label: c.id,
+                type: 'EMAIL'
+            });
+
+
+            (c.iocs?.domains || [])
+                .forEach(
+                    d => {
+
+                        nodes.push({
+                            id: 'D:' + d,
+                            label: d,
+                            type: 'DOMAIN'
+                        });
+
+                        edges.push([
+                            c.id,
+                            'D:' + d
+                        ]);
+
+                    }
+                );
+
+
+            (c.iocs?.urls || [])
+                .forEach(
+                    u => {
+
+                        nodes.push({
+                            id: 'U:' + u,
+                            label: u,
+                            type: 'URL'
+                        });
+
+                        edges.push([
+                            c.id,
+                            'U:' + u
+                        ]);
+
+                    }
+                );
+
+
+            (c.iocs?.ips || [])
+                .forEach(
+                    ip => {
+
+                        nodes.push({
+                            id: 'I:' + ip,
+                            label: ip,
+                            type: 'IP'
+                        });
+
+                        edges.push([
+                            c.id,
+                            'I:' + ip
+                        ]);
+
+                    }
+                );
+
+        }
+    );
+
+
+    const uniq =
+        [
+            ...new Map(
+                nodes.map(
+                    n => [n.id, n]
+                )
+            ).values()
+        ];
+
+
+    const related =
+        edges
+            .map(
+                e => {
+
+                    const a =
+                        uniq.find(
+                            n => n.id === e[0]
+                        );
+
+                    const b =
+                        uniq.find(
+                            n => n.id === e[1]
+                        );
+
+                    return a && b
+                        ? `
+                            <div class="edge">
+
+                                <span class="node email">
+                                    ${esc(a.label)}
+                                </span>
+
+                                <i>→</i>
+
+                                <span class="node">
+
+                                    ${esc(b.type)}
+
+                                    <small>
+                                        ${esc(b.label)}
+                                    </small>
+
+                                </span>
+
+                            </div>
+                        `
+                        : '';
+
+                }
+            )
+            .join('');
+
+
+    $('#graphArea').innerHTML = `
+
+        <div class="graphLegend">
+
+            <span>EMAIL</span>
+            <span>DOMAIN</span>
+            <span>URL</span>
+            <span>IP</span>
+            <span>CASE CORRELATION</span>
+
+        </div>
+
+        <div class="graphEdges">
+
+            ${
+                related ||
+                '<div class="empty">No relationship edges available.</div>'
+            }
+
+        </div>
+
+    `;
+
+
+    const locs =
+        cases.flatMap(
+            c =>
+                (c.iocs?.ips || [])
+                    .map(
+                        ip => ({
+                            ip,
+                            loc:
+                                c.infrastructure?.location ||
+                                'Unknown',
+                            caseId: c.id
+                        })
+                    )
+        );
+
+
+    $('#geoPanel').innerHTML = `
+
+        <div class="geoHead">
+
+            <div>
+
+                <span class="eyebrow">
+                    ORIGIN / INFRASTRUCTURE VISUALIZATION
+                </span>
+
+                <h3>
+                    Geo Trace Map
+                </h3>
+
+            </div>
+
+            <small>
+                Location is an infrastructure estimate,
+                not attacker identity.
+            </small>
+
+        </div>
+
+
+        <div class="world">
+
+            <div class="gridlines"></div>
+
+            ${locs
+                .map(
+                    (x, i) =>
+                        `
+                        <div
+                            class="geoDot"
+                            style="
+                                left:${18 + (i * 23) % 72}%;
+                                top:${30 + (i * 17) % 42}%;
+                            "
+                        >
+
+                            <b>
+                                ${esc(x.ip)}
+                            </b>
+
+                            <small>
+                                ${esc(x.loc)}
+                                ·
+                                ${esc(x.caseId)}
+                            </small>
+
+                        </div>
+                        `
+                )
+                .join('')}
+
+        </div>
+
+    `;
+
+}
+
+
+function renderLedger() {
+
+    fetch('/api/ledger')
+        .then(r => r.json())
+        .then(
+            rows => {
+
+                $('#ledgerTable').innerHTML =
+                    rows.length
+
+                        ? `
+                            <div class="ledgerTable">
+
+                                ${rows
+                                    .map(
+                                        r =>
+                                            `
+                                            <div class="ledgerRow">
+
+                                                <b>
+                                                    #${esc(r.index)}
+                                                </b>
+
+                                                <span>
+                                                    <small>
+                                                        CASE
+                                                    </small>
+                                                    ${esc(r.case_id)}
+                                                </span>
+
+                                                <span>
+                                                    <small>
+                                                        EVIDENCE SHA-256
+                                                    </small>
+
+                                                    <code>
+                                                        ${esc(r.evidence_hash)}
+                                                    </code>
+                                                </span>
+
+                                                <span>
+                                                    <small>
+                                                        PREVIOUS BLOCK
+                                                    </small>
+
+                                                    <code>
+                                                        ${esc(r.previous_hash)}
+                                                    </code>
+                                                </span>
+
+                                                <span>
+                                                    <small>
+                                                        BLOCK HASH
+                                                    </small>
+
+                                                    <code>
+                                                        ${esc(r.block_hash)}
+                                                    </code>
+                                                </span>
+
+                                                <span>
+                                                    <small>
+                                                        TIMESTAMP
+                                                    </small>
+
+                                                    ${esc(r.timestamp)}
+                                                </span>
+
+                                            </div>
+                                            `
+                                    )
+                                    .join('')}
+
+                            </div>
+                        `
+
+                        : `
+                            <div class="empty">
+                                No evidence blocks yet.
+                                Analyze an .EML to create the first block.
+                            </div>
+                        `;
+
+            }
+        );
+
+}
+
+
+function report(id) {
+
+    const c =
+        cases.find(
+            x => x.id === id
+        );
+
+    if (!c) return;
+
+    showView('reports');
+
+    const summary =
+        forensicsText(c);
+
+
+    $('#reportArea').innerHTML = `
+
+        <div class="report">
+
+            <div class="reportHead">
+
+                <div>
+
+                    <span class="eyebrow">
+                        THREATTRACE FORENSIC CASE
+                    </span>
+
+                    <h2>
+                        ${esc(c.id)}
+                    </h2>
+
+                    <p>
+                        Generated
+                        ${esc(
+                            new Date().toLocaleString()
+                        )}
+                    </p>
+
+                </div>
+
+                ${badge(c.severity)}
+
+            </div>
+
+
+            ${detail(c, false)}
+
+
+            <hr>
+
+
+            <div class="forensicsSummary">
+
+                <div class="summaryHead">
+
+                    <div>
+
+                        <span class="eyebrow">
+                            COPY-READY EVIDENCE SUMMARY
+                        </span>
+
+                        <h3>
+                            Forensics Summary
+                        </h3>
+
+                    </div>
+
+                    <button
+                        class="copyBtn"
+                        onclick="copyForensicsSummary()"
+                    >
+                        Copy Summary
+                    </button>
+
+                </div>
+
+
+                <textarea
+                    id="forensicsText"
+                    readonly
+                >${esc(summary)}</textarea>
+
+            </div>
+
+
+            <small class="disclaimer">
+                Prototype note: local deterministic/heuristic analysis,
+                optional public enrichment and a local hash-linked ledger
+                are not equivalent to validated ML performance or a deployed
+                blockchain network.
+            </small>
+
+        </div>
+
+    `;
+
+}
+
+
+function forensicsText(c) {
+
+    return `THREATTRACE FORENSIC SUMMARY
+===========================
+Case ID: ${c.id}
+Case Name: ${c.name}
+Status: ${c.status}
+Severity: ${c.severity}
+Threat Type: ${c.category}
+Risk Score: ${c.score}/100
+Attribution Support Confidence: ${c.attribution_confidence ?? 'N/A'}%
+Gateway Action Simulation: ${c.alert?.decision || 'N/A'}
+
+EMAIL IDENTITY
+From: ${c.from || 'N/A'}
+Return-Path: ${c.return_path || 'N/A'}
+Reply-To: ${c.reply_to || 'N/A'}
+Message-ID: ${c.message_id || 'N/A'}
+Subject: ${c.subject || 'N/A'}
+
+AUTHENTICATION
+SPF: ${c.auth?.spf || 'UNKNOWN'}
+DKIM: ${c.auth?.dkim || 'UNKNOWN'}
+DMARC: ${c.auth?.dmarc || 'UNKNOWN'}
+
+EVIDENCE
+${(c.evidence || []).map(x => '- ' + x).join('\n')}
+
+RELAY PATH
+${(c.relays || []).map(r => `Hop ${r.hop}: ${r.ip} | ${r.host} | ${r.location}`).join('\n')}
+
+IOCs
+IPs: ${(c.iocs?.ips || []).join(', ') || 'None'}
+Domains: ${(c.iocs?.domains || []).join(', ') || 'None'}
+URLs: ${(c.iocs?.urls || []).join(', ') || 'None'}
+Attachments: ${(c.iocs?.attachments || []).map(a => typeof a === 'string' ? a : `${a.filename} | SHA-256 ${a.sha256}`).join('; ') || 'None'}
+
+URL ANALYSIS
+${(c.url_analysis || []).map(u => `- ${u.risk}: ${u.url} | ${(u.reasons || []).join(', ')}`).join('\n') || 'None'}
+
+INFRASTRUCTURE
+${Object.entries(c.infrastructure || {}).map(([k, v]) => `${k}: ${v}`).join('\n')}
+
+MITRE
+${(c.mitre || []).map(x => `${x[0]} — ${x[1]}`).join('\n') || 'None'}
+
+EVIDENCE INTEGRITY
+SHA-256: ${c.evidence_hash || 'N/A'}
+Collected: ${c.collected || 'N/A'}
+Audit chain: ${(c.chain || []).join(' -> ')}
+Ledger block: ${c.ledger?.block_hash || 'N/A'}
+
+LIMITATIONS
+Live reputation, VPN/TOR/proxy/botnet detection, validated ML metrics and operational blockchain anchoring are not claimed unless separately connected and implemented.`;
+
+}
+
+
+async function uploadFile(file) {
+
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith('.eml')) {
+        alert('Please upload an .eml file.');
+        return;
+    }
+
+
+    const fd = new FormData();
+
+    fd.append('file', file);
+
+    const live =
+        $('#liveToggle').checked;
+
+    fd.append(
+        'live_enrichment',
+        String(live)
+    );
+
+
+    const r =
+        await fetch(
+            '/api/upload?live_enrichment=' + live,
+            {
+                method: 'POST',
+                body: fd
+            }
+        );
+
+
+    if (!r.ok) {
+
+        alert(
+            'Analysis failed. Check the server console.'
+        );
+
+        return;
+    }
+
+
+    let c =
+        await r.json();
+
+
+    if (live) {
+        c =
+            await optionalLiveEnrich(c);
+    }
+
+
+    lastAnalysis = c;
+
+    cases = [
+        ...cases.filter(
+            x => x.id !== c.id
+        ),
+        c
+    ];
+
+    renderAll();
+
+    showResult(c);
+
+}
+
+
+async function optionalLiveEnrich(c) {
+
+    try {
+
+        const domains =
+            (c.iocs?.domains || []).length;
+
+        const ips =
+            (c.iocs?.ips || []).length;
+
+
+        if (!domains && !ips) {
+            return c;
+        }
+
+
+        return await fetch(
+            '/api/enrich-upload',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type':
+                        'application/json'
+                },
+                body: JSON.stringify(c)
+            }
+        ).then(
+            r => r.ok
+                ? r.json()
+                : c
+        );
+
+    } catch (e) {
+
+        return c;
+
+    }
+
+}
+
+
+$('#file').onchange =
+    e => uploadFile(e.target.files[0]);
+
+
+$('#drop').ondragover =
+    e => {
+
+        e.preventDefault();
+
+        $('#drop')
+            .classList
+            .add('drag');
+
+    };
+
+
+$('#drop').ondragleave =
+    () =>
+        $('#drop')
+            .classList
+            .remove('drag');
+
+
+$('#drop').ondrop =
+    e => {
+
+        e.preventDefault();
+
+        $('#drop')
+            .classList
+            .remove('drag');
+
+        uploadFile(
+            e.dataTransfer.files[0]
+        );
+
+    };
+
+
+async function loadDemoEmail() {
+
+    try {
+
+        const r =
+            await fetch('/api/demo-email');
+
+        if (!r.ok)
+            throw new Error(
+                'Demo email unavailable'
+            );
+
+        const raw =
+            await r.text();
+
+        $('#raw').value = raw;
+
+        await analyzePaste();
+
+    } catch (e) {
+
+        alert(
+            'Could not load the included demo email. Check the server console.'
+        );
+
+    }
+
+}
+
+
+async function analyzePaste() {
+
+    let raw =
+        $('#raw').value;
+
+    if (!raw.trim()) {
+
+        alert(
+            'Paste raw .EML content first.'
+        );
+
+        return;
+    }
+
+
+    let live =
+        $('#liveToggle').checked;
+
+
+    let r =
+        await fetch(
+            '/api/analyze',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type':
+                        'application/json'
+                },
+                body: JSON.stringify({
+                    raw,
+                    live_enrichment: live
+                })
+            }
+        );
+
+
+    let c =
+        await r.json();
+
+
+    if (live) {
+        c =
+            await optionalLiveEnrich(c);
+    }
+
+
+    lastAnalysis = c;
+
+    cases = [
+        ...cases.filter(
+            x => x.id !== c.id
+        ),
+        c
+    ];
+
+    renderAll();
+
+    showResult(c);
+
+}
+
+
+function showResult(c) {
+
+    $('#analysisResult')
+        .classList
+        .remove('hidden');
+
+
+    $('#analysisResult').innerHTML = `
+
+        <div class="result">
+
+            <div class="resultBanner">
+
+                <div>
+
+                    <span class="eyebrow">
+                        ANALYSIS COMPLETE
+                    </span>
+
+                    <h2>
+                        ${esc(c.id)}
+                    </h2>
+
+                    <p>
+                        ${esc(
+                            c.filename ||
+                            'Uploaded email'
+                        )}
+                        ·
+                        ${esc(c.category)}
+                    </p>
+
+                </div>
+
+                ${badge(c.severity)}
+
+            </div>
+
+
+            ${detail(c, false)}
+
+
+            <div class="resultActions">
+
+                <button
+                    class="primary"
+                    onclick="report('${esc(c.id)}')"
+                >
+                    Generate Forensic Report
+                </button>
+
+                <button
+                    class="secondary"
+                    onclick="copyText(forensicsText(lastAnalysis))"
+                >
+                    Copy Forensics Summary
+                </button>
+
+                <button
+                    class="secondary"
+                    onclick="showView('graph')"
+                >
+                    Open Investigation Graph
+                </button>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+async function copyText(text) {
+
+    try {
+
+        await navigator.clipboard.writeText(text);
+
+        alert(
+            'Forensics Summary copied.'
+        );
+
+    } catch (e) {
+
+        const ta =
+            document.createElement('textarea');
+
+        ta.value = text;
+
+        document.body.appendChild(ta);
+
+        ta.select();
+
+        document.execCommand('copy');
+
+        ta.remove();
+
+        alert(
+            'Forensics Summary copied.'
+        );
+
+    }
+
+}
+
+
+function copyForensicsSummary() {
+    copyText(
+        $('#forensicsText').value
+    );
+}
+
+
+load();
+
+</script>
+
+</body>
+</html>
