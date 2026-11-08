@@ -1,0 +1,135 @@
+openapi: 3.1.0
+info:
+  title: Cyber Garud Samhita (साइबर गरुड़ संहिता) API
+  description: Official REST API contract for the Cyber Garud Samhita ecosystem covering GYAAN, DRISHTI, RAKSHA, ANVESHAN, CyberSaathi AI, ThreatTrace integration, and Platform Management.
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8765/api/v1
+    description: Local Development Server
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate User
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: Successful Login
+        '401':
+          description: Invalid Credentials
+
+  /auth/register:
+    post:
+      summary: Register Citizen Account
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        '201':
+          description: Account Created
+
+  /academy/modules:
+    get:
+      summary: List Published Learning Modules
+      tags: [GYAAN Academy]
+      responses:
+        '200':
+          description: List of learning modules across all 4 levels
+
+  /cybercrime/categories:
+    get:
+      summary: List Cybercrime Categories & Response Protocols
+      tags: [RAKSHA Help Desk]
+      responses:
+        '200':
+          description: List of cybercrime incident categories
+
+  /cybercrime/cells:
+    get:
+      summary: Query State-wise Cyber Police Directory
+      tags: [RAKSHA Help Desk]
+      parameters:
+        - name: state_id
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Verified Cyber Cell details
+
+  /cybersaathi/messages:
+    post:
+      summary: Chat with CyberSaathi AI Assistant
+      tags: [CyberSaathi AI]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string }
+                language: { type: string, enum: [en, hi, hinglish] }
+                session_id: { type: string }
+      responses:
+        '200':
+          description: Safe defensive guidance and risk triage
+
+  /threattrace/email-analyses:
+    post:
+      summary: Submit Email (.eml) for Technical ThreatTrace Dissection
+      tags: [DRISHTI Threat Intelligence]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '202':
+          description: Email headers parsed, SPF/DKIM/DMARC evaluated, IOCs extracted
+
+  /investigations:
+    get:
+      summary: List User Investigations
+      tags: [ANVESHAN Forensics]
+      responses:
+        '200':
+          description: User forensic cases
+    post:
+      summary: Create New Investigation
+      tags: [ANVESHAN Forensics]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string }
+                description: { type: string }
+                investigation_type: { type: string }
+      responses:
+        '201':
+          description: Investigation initialized
